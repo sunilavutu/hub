@@ -1,0 +1,2191 @@
+{
+  "info": {
+    "title": "Risk Scoring API Specification",
+    "contact": {
+      "url": "https://www.cybcube.com",
+      "name": "CyberCube IT",
+      "email": "support@cybcube.com"
+    },
+    "version": "v1.0.3",
+    "description": "CyberCube's CyberConnect APIs deliver data and analytics solutions via its Model Integration APIs for the cyber insurance ecosystem. Our Risk Scoring APIs provide key support to the single-risk selection process:\n  \n  - Find account(s) for underwriting consideration using CyberCube's proprietary firmographic database.\n  \n  - Generate security and exposure risk scores to offer a composite view of an organization’s cyber risk.\n  \n  - Evaluate the risk profiles of prospective accounts, leveraging enterprise security telemetry and firmographic information to support single risk-selection and peer benchmarking.\n  \n# First Steps\nBefore using the Risk Scoring APIs, read these short guides to understand the optimal workflows and other key details:\n\n- [Get Started with Risk Scoring APIs](/risk-scoring-apis/workflow)\n- [Generate and Get Risk Scores](/risk-scoring-apis/generate-and-get-risk-scores)\n- [Export a Report](/risk-scoring-apis/exporting-a-report)\n- [Supported SIC-4 Codes](/risk-scoring-apis/supported-sic-4-codes)\n- [Signal API ID Mapping](/risk-scoring-apis/api-am-signal-api-mapping) \n \n **Note:** CyberCube's APIs use port 443 by default.\n\n\n# Using This Swagger API Document\n\nUse this Swagger API document to test your calls and generate Curl commands, request URLs, and server responses:\n1. Click the green **Authorize** button, enter your API key, and click **Authorize**.\n2. Expand any of the endpoint sections and click **Try it Out**.\n3. If necessary, enter any IDs or other parameter values to make the call.\n4. Click **Execute**.\n5. View your results.\n\n# Authentication\nYou must successfully authenticate to access and use our APIs. To authenticate, use the authentication key sent to you from our team. \n\nSee [Access Your API Keys](/api-authentication-and-security/read-only-api-users?root=169) for more information.\n\n# Legal Disclaimer \n\n  This document is CyberCube Analytics Inc.'s proprietary and confidential information and may not be disclosed to third parties without CyberCube’s prior written consent. This document is provided to you strictly and solely for your internal business purposes only and does not constitute actuarial, tax, legal or other professional advice. Whilst all reasonable care has been taken in the preparation of this document including in ensuring the accuracy of its content, this document is provided on an \"as is\" basis with no warranties or representations whatsoever. No liability is accepted by CyberCube and its affiliates for any loss or damage suffered as a result of reliance on any statement or opinion, or for any error or omission, or deficiency contained in this document. You shall be solely responsible and liable for all decisions you make pertaining to the use of the information contained in this document. This document also contains information that is based on third party sources which we believe to be reliable but we make no representation or warranty as to its correctness or accuracy. This document is subject to change from time to time and it is your responsibility for ensuring that you use the most updated version. Nothing herein shall be construed as conferring on you by implication or otherwise any other licence or right to use CyberCube’s intellectual property. All CyberCube's rights are reserved.\n\n# Contact Us"
+  },
+  "tags": [
+    {
+      "name": "Search Company",
+      "description": "Find companies in CyberCube's firmographic database."
+    },
+    {
+      "name": "Account Information",
+      "description": "Create and manage accounts."
+    },
+    {
+      "name": "Risk Scoring Analysis",
+      "description": "Analyze accounts and manage analyses."
+    },
+    {
+      "name": "Risk Scoring Reports",
+      "description": "Retrieve analysis reports."
+    },
+    {
+      "name": "Risk Scoring Security Signals",
+      "description": "Retrieve security signal data and historical trends."
+    }
+  ],
+  "paths": {
+    "/odap/data/companies/v1/search": {
+      "get": {
+        "tags": [
+          "Search Company"
+        ],
+        "summary": "Find Company",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SearchCompanyDto"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 3
+            },
+            "required": true,
+            "description": "Company name or website"
+          }
+        ],
+        "description": "Search for available companies in our firmographic database. You can search by company name or website:\n\n  - Searches for names and websites are not case-sensitive.\n  - Website prefix (https:// or http://) is not required.\n  - Searches return up to 50 matching company records.",
+        "operationId": "searchCompany"
+      }
+    },
+    "/odap/risk-scoring/v3/accounts": {
+      "post": {
+        "tags": [
+          "Account Information"
+        ],
+        "summary": "Create Account",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountIdDto"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "description": "Create a new account. Use the returned `accountId` in other endpoints to identify the account.",
+        "operationId": "createCompany_v3",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAccountV3Dto"
+              }
+            }
+          },
+          "required": true,
+          "description": "| Property | Description | Default / Other Accepted Values | Required\n | --- | --- | --- | --- |\n | `countryCode` | Country code for the company location | No default / String| Yes\n | `policyPremium` | Premium for the account (USD) | No default / Integer > 0 | No\n | `sic4` | Standard Industrial Classification code | No default / See [Supported SIC-4 Codes](/risk-scoring-apis/supported-sic-4-codes). | Yes\n | `eil` | Unique code that identifies the company in our Enterprise Intelligence Layer | No default / String| No\n | `companyName` | Company name | No default / String| Yes\n | `attachmentPoint` | Attachment point for the account (USD) | No default / Integer > 0 | No\n | `recordsCount` | Number of records associated with the account | No default / Integer > 0 | No\n | `deductible` | Deductible for the account (USD) | No default / Integer > 0 | No\n | `limits` | Policy limit for the account (USD) | No default / Integer > 0 | No\n | `website` | Company website | No default / String | No\n | `participationPercentage` | Participation percentage for the account, expressed as a decimal, such as `0.75`. | No default / Float | No\n | `revenue` | Company revenue (USD) | No default / Integer > 0 | Yes\n | `companySize` | Company size | `LARGE` / `MEDIUM`, `SMALL`, `MICRO` | Yes\n \n \n**Note:** Optional parameters require empty strings or `null` values. You cannot manually enter 0 for a numerical value, but if you leave it blank, it will count as 0.\n \n # Coverage Properties\n \n Include or exclude coverages, set sublimit amounts, and set deductible amounts. Configure each nested property with the following values:\n \n  - `include`: `true` / `false`\n  - `sublimitAmount`: Number\n  - `deductibleAmount`: Number\n  - `deductibleType`: `Time` / `Franchise Time`\n  \n  See the table below to set the loss basis type and deductible types for `businessInterruption`, `contingentBusinessInterruption`, and `businessInterruptionLossBasis`.\n \n \n | Property | Description | Default / Other Accepted Values | Required\n | --- | --- | --- | --- |\n | `legalLiability` | Legal liability coverage | Included | No\n | `regulatoryFinesAndPenalties` | Regulatory fines and penalties coverage | Included | No\n | `investigationAndResponse` | Investigation and response coverage | Included | No\n | `dataRestoration` | Data Restoration coverage | Included | No\n | `businessInterruption` | Business interruption coverage | Included; `deductibleType`: `Time` / `Franchise Time` | No\n | `businessInterruptionLossBasis` | Loss basis calculation type for business interruption coverage | `lossBasisType`: `Revenue` / `Profit` | No\n | `contingentBusinessInterruption` | Contingent business interruption coverage | Included; `deductibleType`: `Time` / `Franchise Time` | No\n | `misdirectedPayment` | Misdirected payment coverage | Included | No\n | `extortionPayment` | Extortion payment coverage | Included | No\n \n \n**Note:** Optional parameters require empty strings or `null` values."
+        }
+      }
+    },
+    "/odap/risk-scoring/v3/accounts/{accountId}": {
+      "get": {
+        "tags": [
+          "Account Information"
+        ],
+        "summary": "View Account",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAccountV3Dto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the account to view"
+          }
+        ],
+        "description": "View information for an account by using `accountID`. ",
+        "operationId": "getCompany_v3"
+      }
+    },
+    "/odap/risk-scoring/v3/accounts/{accountId}/analyses": {
+      "post": {
+        "tags": [
+          "Risk Scoring Analysis"
+        ],
+        "summary": "Run Risk Scoring Analysis",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisIdDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the account to run the analysis on"
+          }
+        ],
+        "description": "Run a Risk Scoring Analysis using `accountId`. Use the returned `analysisId` to get scores or download the analysis report. \n\n***Note:*** This endpoint does not download the report or show the scores. Wait at least **30 seconds** before exporting a report from the analysis.",
+        "operationId": "runAnalysis_latest"
+      }
+    },
+    "/odap/risk-scoring/v3/accounts/{accountId}/analyses/{analysisId}/scores": {
+      "get": {
+        "tags": [
+          "Risk Scoring Analysis"
+        ],
+        "summary": "Get Risk Scores Summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestMonthAnalysisDataV3Dto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the account"
+          },
+          {
+            "in": "path",
+            "name": "analysisId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the analysis to get the scores from"
+          }
+        ],
+        "description": "Get the Exposure Score, Security Score, and score-related percentile rank components of the analysis by using `accountId` and `analysisId`.",
+        "operationId": "getRiskScores_v3"
+      }
+    },
+    "/odap/risk-scoring/v3/accounts/{accountId}/analyses/{analysisId}/full-report": {
+      "get": {
+        "tags": [
+          "Risk Scoring Reports"
+        ],
+        "summary": "Download Risk Scoring Analysis Report",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmAnalysisReportDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the account"
+          },
+          {
+            "in": "path",
+            "name": "analysisId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the analysis"
+          }
+        ],
+        "description": "Get `preSignedUrl` to download a PDF report with scores and other risk analysis information by using `accountId` and `analysisId`. Keep in mind that your `preSignedUrl` is only valid for 5 minutes. \n\nDownload the report with a GET command and `preSignedUrl`. See [Export a Report](/risk-scoring-apis/exporting-a-report) for example code.\n\n***Note:*** Wait at least **30 seconds** before exporting a report from an analysis.",
+        "operationId": "downloadReport_latest"
+      }
+    },
+    "/risk-scoring/v3/accounts/{accountId}/analyses/{analysisId}/historical-scores": {
+      "get": {
+        "tags": [
+          "Risk Scoring Analysis"
+        ],
+        "summary": "Get Historical Risk Scores",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisStatusWithHistoricalScoresResponse"
+                },
+                "examples": {
+                  "error": {
+                    "value": {
+                      "id": "79aab17c-a1e5-4117-a9eb-b1b48f106515",
+                      "status": {
+                        "type": "ERROR",
+                        "message": "Analysis has failed.",
+                        "codeLegacy": "500"
+                      },
+                      "accountId": "d3424f3e-8085-45ad-8d7e-6b5a114bd110",
+                      "analysisId": "79aab17c-a1e5-4117-a9eb-b1b48f106515",
+                      "scoreBasis": "MICROSEGMENT_FALLBACKS",
+                      "executionDate": "2026-01-16"
+                    },
+                    "description": "Response example for the failed by unexpected reason Account Analysis"
+                  },
+                  "running": {
+                    "value": {
+                      "status": {
+                        "code": "200",
+                        "type": "RUNNING",
+                        "message": "Analysis is still in progress. Try again later."
+                      },
+                      "accountId": "d3424f3e-8085-45ad-8d7e-6b5a114bd110",
+                      "analysisId": "79aab17c-a1e5-4117-a9eb-b1b48f106515",
+                      "scoreBasis": "MICROSEGMENT_FALLBACKS",
+                      "executionDate": "2026-01-16"
+                    },
+                    "description": "Response example for the still running Account Analysis"
+                  },
+                  "success": {
+                    "value": {
+                      "status": {
+                        "code": "200",
+                        "type": "SUCCESS"
+                      },
+                      "accountId": "d3424f3e-8085-45ad-8d7e-6b5a114bd110",
+                      "analysisId": "79aab17c-a1e5-4117-a9eb-b1b48f106515",
+                      "scoreBasis": "MICROSEGMENT_FALLBACKS",
+                      "executionDate": "2026-04-16",
+                      "historicalData": [
+                        {
+                          "month": "2026-03",
+                          "exposureScore": 80,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2026-02",
+                          "exposureScore": 89,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2026-01",
+                          "exposureScore": 82,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-12",
+                          "exposureScore": 81,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-11",
+                          "exposureScore": 87,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-10",
+                          "exposureScore": 79,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-09",
+                          "exposureScore": 77,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-08",
+                          "exposureScore": 76,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-07",
+                          "exposureScore": 75,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-06",
+                          "exposureScore": 80,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-05",
+                          "exposureScore": 80,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        },
+                        {
+                          "month": "2025-04",
+                          "exposureScore": 80,
+                          "securityScore": 85,
+                          "percentileRanks": [
+                            {
+                              "type": "MARKET",
+                              "exposure": 87,
+                              "security": 81
+                            },
+                            {
+                              "type": "Size",
+                              "exposure": 85,
+                              "security": 85
+                            },
+                            {
+                              "type": "Industry_Size",
+                              "exposure": 90,
+                              "security": 90
+                            },
+                            {
+                              "type": "Industry_Size_Region",
+                              "exposure": 74,
+                              "security": 92
+                            }
+                          ],
+                          "controlCategories": {
+                            "ir": 87,
+                            "md": 75,
+                            "vm": 90,
+                            "grc": 78,
+                            "iam": 55,
+                            "ncm": 66
+                          }
+                        }
+                      ]
+                    },
+                    "description": "Response example for the successfully completed Account Analysis with Historical Scores"
+                  }
+                }
+              }
+            },
+            "description": "Account Analysis Status successfully retrieved"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the account"
+          },
+          {
+            "in": "path",
+            "name": "analysisId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the analysis"
+          }
+        ],
+        "description": "Get analysis results with historical Risk Scores for the last 12 months.",
+        "operationId": "getAnalysisStatus"
+      }
+    },
+    "/odap/risk-scoring/v1/security-signals/accounts/{accountId}/analyses/{analysisId}": {
+      "get": {
+        "tags": [
+          "Risk Scoring Security Signals"
+        ],
+        "summary": "Get Signal Percentile Data",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuritySignalsResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the account"
+          },
+          {
+            "in": "path",
+            "name": "analysisId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the analysis"
+          },
+          {
+            "in": "query",
+            "name": "threatType",
+            "schema": {
+              "$ref": "#/components/schemas/ThreatType"
+            },
+            "required": false,
+            "description": "Type of threat"
+          },
+          {
+            "in": "query",
+            "name": "signalType",
+            "schema": {
+              "$ref": "#/components/schemas/SignalType"
+            },
+            "required": false,
+            "description": "Comparison type"
+          },
+          {
+            "in": "query",
+            "name": "signalImpact",
+            "schema": {
+              "$ref": "#/components/schemas/SignalImpact"
+            },
+            "required": false,
+            "description": "Impact type of the signal"
+          },
+          {
+            "in": "query",
+            "name": "signalState",
+            "schema": {
+              "$ref": "#/components/schemas/SignalState"
+            },
+            "required": false,
+            "description": "State of the signal"
+          }
+        ],
+        "description": "Get signal percentile data in the primary comparative contexts offered by Account Manager. Each context is represented as one of the values for the filter parameter: `signalType`. \n\nThe other filter parameters allow you to further define the percentile output and choose which signals you generate percentile data for:\n\n  - `threatType`\n  - `signalImpact`\n  - `signalState`\n\nIf these values are left blank, all available percentile data is shown. For information on comparison types (`signalType`), see [Compare Company to Population Data](/security-signals/comparison-types?root=236). For information on signal filtering, see [Filter Security Signals](/security-signals/signal-filtering?root=236).\n\n**Notes:** \n - Percentile values are returned as integers. For example, 90% is returned as 90. \n - For each Security Signal, a maximum of 12 actionable insights are returned, based on the highest risk findings. \n - For signals that are microsegment only and not company specific, we will not return a `signalType` of `COMPANY_VS_MARKET`.",
+        "operationId": "getSecuritySignals"
+      }
+    },
+    "/odap/risk-scoring/v1/security-signals/historical-trends/accounts/{accountId}/analyses/{analysisId}": {
+      "get": {
+        "tags": [
+          "Risk Scoring Security Signals"
+        ],
+        "summary": "Get Signal Historical Trends",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuritySignalsHistoricalResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the account"
+          },
+          {
+            "in": "path",
+            "name": "analysisId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "ID of the analysis"
+          },
+          {
+            "in": "query",
+            "name": "signalName",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "description": "Name of the signal"
+          },
+          {
+            "in": "query",
+            "name": "months",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 12,
+              "minimum": 1
+            },
+            "required": false,
+            "description": "Number of months in the historical period, from `1 - 12`"
+          }
+        ],
+        "description": "Get signal percentile data (vs. industry, microsegment, and market) over a historical time period using `accountId` and `analysisId`. Values can go back 12 months, where each month has its own set of comparative percentile data. For more information, see [Historical Trends](/security-signals/historical-trends?root=236). \n\nYou can filter historical trend results using `signalName` to select from CyberCube's inventory of 46 signals. If left unselected, trends for all signals are shown. For a list of accepted values, see [Signal API ID Mapping](/risk-scoring-apis/api-am-signal-api-mapping) or the `SecuritySignalsDto` schema.\n\nSelect the number of months to include in the historical lookback period using `months`. Acceptable values are integers from 1 to 12.",
+        "operationId": "getHistoricalSignals"
+      }
+    }
+  },
+  "openapi": "3.0.3",
+  "servers": [
+    {
+      "url": "https://api.pm.cybcube.com",
+      "description": "The CyberCube Analytics, Inc. API server."
+    }
+  ],
+  "security": [
+    {
+      "Api-Key": []
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "example": "550e8400-e29b-41d4-a716-446655440000"
+      },
+      "Scores": {
+        "type": "object",
+        "example": {
+          "exposure": 99,
+          "security": 85
+        },
+        "properties": {
+          "exposure": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0
+          },
+          "security": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "example": {
+          "code": 200,
+          "status": "SUCCESS"
+        },
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "description": "Code status of the operation"
+          },
+          "status": {
+            "enum": [
+              "SUCCESS",
+              "ERROR",
+              "RUNNING",
+              "TIMEOUT"
+            ],
+            "type": "string",
+            "description": "Status of the operation"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "detail status of the operation"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "description": "message status of the operation"
+          }
+        },
+        "description": "Status of the analysis"
+      },
+      "IsoDate": {
+        "type": "string",
+        "format": "date",
+        "example": "2026-03-02"
+      },
+      "YearMonth": {
+        "type": "string",
+        "example": "2025-10",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+        "description": "Month in YYYY-MM format"
+      },
+      "SignalType": {
+        "enum": [
+          "COMPANY_VS_MICROSEGMENT",
+          "COMPANY_VS_INDUSTRY",
+          "COMPANY_VS_MARKET"
+        ],
+        "type": "string"
+      },
+      "ThreatType": {
+        "enum": [
+          "DATA_THEFT",
+          "DOUBLE_EXTORTION_RANSOMWARE",
+          "RANSOMWARE",
+          "PHISHING",
+          "BUSINESS_EMAIL_COMPROMISE"
+        ],
+        "type": "string"
+      },
+      "IsoDateTime": {
+        "type": "string",
+        "format": "date-time",
+        "example": "2026-03-02T10:15:30+00:00"
+      },
+      "SignalState": {
+        "enum": [
+          "OBSERVED",
+          "NOT_OBSERVED"
+        ],
+        "type": "string"
+      },
+      "AccountIdDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique account identifier"
+          }
+        }
+      },
+      "ControlScore": {
+        "type": "number"
+      },
+      "PreSignedUrl": {
+        "type": "object",
+        "properties": {
+          "httpMethod": {
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "DELETE",
+              "HEAD",
+              "PATCH"
+            ],
+            "type": "string",
+            "description": "HTTP method allowed with presigned URL"
+          },
+          "preSignedUrl": {
+            "type": "string",
+            "format": "url",
+            "description": "Presigned URL of the report"
+          }
+        },
+        "description": "Presigned URL of the report"
+      },
+      "SignalImpact": {
+        "enum": [
+          "DIRECT",
+          "PROXY"
+        ],
+        "type": "string"
+      },
+      "AnalysisIdDto": {
+        "type": "object",
+        "properties": {
+          "analysisId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique analysis identifier"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "requestId",
+          "path",
+          "error",
+          "statusCode",
+          "timestamp"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string",
+            "description": "Description of the validation error"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error summary"
+          },
+          "requestId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "Unique identifier for tracing the request"
+          },
+          "timestamp": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IsoDateTime"
+              }
+            ],
+            "description": "Time when the error occurred"
+          },
+          "statusCode": {
+            "type": "string",
+            "description": "HTTP Response Status code represented as a string for backward compatibility. This field is deprecated and should not be used in new implementations."
+          }
+        }
+      },
+      "PercentileInt": {
+        "type": "integer",
+        "format": "int32",
+        "maximum": 100,
+        "minimum": 0
+      },
+      "SignalDetails": {
+        "type": "object",
+        "properties": {
+          "percentile": {
+            "type": "number"
+          },
+          "signalType": {
+            "$ref": "#/components/schemas/SignalType"
+          }
+        }
+      },
+      "AnalysisStatus": {
+        "type": "object",
+        "required": [
+          "status",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Represents HTTP status code. Legacy field kept for backward compatibility. \nThis field is deprecated and should not be used in new implementations.\n"
+          },
+          "status": {
+            "enum": [
+              "SUCCESS",
+              "RUNNING",
+              "ERROR"
+            ],
+            "type": "string",
+            "format": "enum"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 300,
+            "minItems": 0,
+            "description": "Granular details about the analysis status, present only when status is not SUCCESS"
+          },
+          "message": {
+            "type": "string",
+            "description": "Additional information about the analysis status, present only when status is not SUCCESS"
+          }
+        }
+      },
+      "PercentileRanks": {
+        "type": "object",
+        "example": [
+          {
+            "type": "MARKET",
+            "exposure": 99,
+            "security": 85
+          },
+          {
+            "type": "SIZE",
+            "exposure": 91,
+            "security": 73
+          },
+          {
+            "type": "INDUSTRY_SIZE",
+            "exposure": 52,
+            "security": 64
+          },
+          {
+            "type": "INDUSTRY_SIZE_REGION",
+            "exposure": 55,
+            "security": 75
+          }
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "MARKET",
+              "SIZE",
+              "INDUSTRY_SIZE",
+              "INDUSTRY_SIZE_REGION"
+            ],
+            "type": "string"
+          },
+          "exposure": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0
+          },
+          "security": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0
+          }
+        }
+      },
+      "SearchCompanyDto": {
+        "type": "object",
+        "example": {
+          "eil": "47e520c773889be3b7d5e72d16d8e727",
+          "sic4": "7375",
+          "revenue": 85965000000,
+          "website": "facebook.com",
+          "companyName": "Facebook Inc",
+          "companySize": "LARGE",
+          "countryCode": "US"
+        },
+        "required": [
+          "companyName",
+          "eil",
+          "sic4"
+        ],
+        "properties": {
+          "eil": {
+            "type": "string",
+            "description": "Enterprise Identifier Link"
+          },
+          "sic4": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$",
+            "maxLength": 4,
+            "minLength": 4,
+            "description": "4-digit Standard Industrial Classification code"
+          },
+          "revenue": {
+            "type": "number",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Annual revenue in USD"
+          },
+          "website": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "description": "Company website URL"
+          },
+          "companyName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Company name"
+          },
+          "companySize": {
+            "enum": [
+              "LARGE",
+              "MEDIUM",
+              "MICRO",
+              "SMALL"
+            ],
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "nullable": true,
+            "maxLength": 2,
+            "minLength": 2,
+            "description": "ISO 3166-1 alpha-2 country code"
+          }
+        }
+      },
+      "ActionableFinding": {
+        "type": "object",
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "description": "Vendor of the impacted technology"
+          },
+          "product": {
+            "type": "string",
+            "description": "Specific name of the impacted technology"
+          },
+          "technologyCategory": {
+            "type": "string",
+            "description": "Category of the impacted technology"
+          }
+        }
+      },
+      "ControlCategories": {
+        "type": "object",
+        "example": {
+          "ir": {
+            "controlScore": 82
+          },
+          "md": {
+            "controlScore": 64
+          },
+          "vm": {
+            "controlScore": 73
+          },
+          "grc": {
+            "controlScore": 78
+          },
+          "iam": {
+            "controlScore": 78
+          },
+          "ncm": {
+            "controlScore": 68
+          }
+        },
+        "properties": {
+          "ir": {
+            "$ref": "#/components/schemas/ControlScore"
+          },
+          "md": {
+            "$ref": "#/components/schemas/ControlScore"
+          },
+          "vm": {
+            "$ref": "#/components/schemas/ControlScore"
+          },
+          "grc": {
+            "$ref": "#/components/schemas/ControlScore"
+          },
+          "iam": {
+            "$ref": "#/components/schemas/ControlScore"
+          },
+          "ncm": {
+            "$ref": "#/components/schemas/ControlScore"
+          }
+        }
+      },
+      "CreateAccountV3Dto": {
+        "type": "object",
+        "required": [
+          "companyName",
+          "companySize",
+          "countryCode",
+          "revenue",
+          "sic4"
+        ],
+        "properties": {
+          "eil": {
+            "type": "string",
+            "example": "47e520c773889be3b7d5e72d16d8e727",
+            "maxLength": 60
+          },
+          "sic4": {
+            "type": "string",
+            "example": 7375,
+            "nullable": false
+          },
+          "limits": {
+            "type": "number",
+            "format": "int64",
+            "example": 100000000
+          },
+          "revenue": {
+            "type": "number",
+            "example": 55838000000
+          },
+          "website": {
+            "type": "string",
+            "example": "facebook.com"
+          },
+          "deductible": {
+            "type": "number",
+            "format": "int64",
+            "example": 100000
+          },
+          "companyName": {
+            "type": "string",
+            "example": "Facebook",
+            "maxLength": 300
+          },
+          "companySize": {
+            "type": "string",
+            "example": "LARGE"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "US",
+            "maxLength": 2
+          },
+          "contractType": {
+            "type": "string",
+            "format": "enum - Standalone Cyber",
+            "example": "Standalone Cyber"
+          },
+          "recordsCount": {
+            "type": "number",
+            "format": "int64",
+            "example": 14560
+          },
+          "policyPremium": {
+            "type": "number",
+            "format": "int64",
+            "example": 2300000
+          },
+          "legalLiability": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean",
+                "example": true
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 40000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "attachmentPoint": {
+            "type": "number",
+            "format": "int64",
+            "example": 10000
+          },
+          "dataRestoration": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean",
+                "example": true
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 20000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "extortionPayment": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean"
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 50000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "misdirectedPayment": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean"
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 50000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "businessInterruption": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean",
+                "example": true
+              },
+              "deductibleType": {
+                "type": "string",
+                "format": "enum - Time - Franchise_Time",
+                "example": "Time"
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 40000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "participationPercentage": {
+            "type": "number",
+            "format": "double",
+            "example": 0.75
+          },
+          "investigationAndResponse": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean",
+                "example": true
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 60000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "regulatoryFinesAndPenalties": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean",
+                "example": true
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 25000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "businessInterruptionLossBasis": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean",
+                "example": true
+              },
+              "lossBasisType": {
+                "type": "string",
+                "format": "enum - Revenue - Profit",
+                "example": "Revenue"
+              },
+              "lossBasisAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          },
+          "contingentBusinessInterruption": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "type": "boolean",
+                "example": true
+              },
+              "deductibleType": {
+                "type": "string",
+                "format": "enum - Time - Franchise_Time",
+                "example": "Time"
+              },
+              "sublimitAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 50000
+              },
+              "deductibleAmount": {
+                "type": "number",
+                "format": "int64",
+                "example": 10000
+              }
+            }
+          }
+        }
+      },
+      "SecuritySignalsDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "countRange": {
+            "type": "string"
+          },
+          "signalName": {
+            "enum": [
+              "REDUNDANT_HOSTING",
+              "DATA_RECOVERY",
+              "MOBILE_DEVICE_MANAGEMENT",
+              "EMAIL_SECURITY_TECHNOLOGIES",
+              "MFA_TECHNOLOGIES",
+              "SIEM_TECHNOLOGIES",
+              "RW_VULNERABILITIES",
+              "RW_VULNERABILITIES_LESS_30",
+              "RW_VULNERABILITIES_LESS_30_120",
+              "RW_VULNERABILITIES_LESS_120_MORE",
+              "RW_RDP_OPEN_PORTS",
+              "RW_RDP_OPEN_PORTS_LESS_30",
+              "RW_RDP_OPEN_PORTS_30_120",
+              "RW_RDP_OPEN_PORTS_120_MORE",
+              "RW_TOOLKIT",
+              "RW_TOOLKIT_LESS_4",
+              "RW_TOOLKIT_4_40",
+              "RW_TOOLKIT_40_MORE",
+              "RW_INFECTIONS",
+              "RW_INFECTIONS_LESS_30",
+              "RW_INFECTIONS_30_120",
+              "RW_INFECTIONS_120_MORE",
+              "EOL",
+              "BANNERS",
+              "VULNERABLE_HOSTS",
+              "SSL",
+              "SINKHOLES",
+              "RISK_LEVEL",
+              "PROP_OLD_SSL",
+              "PROP_MOBILE",
+              "BAD_PLUGINS",
+              "GOOD_PLUGINS",
+              "TOR",
+              "WHITELIST_IP",
+              "DATA_DUMPS",
+              "TYPOSQUATS",
+              "EMAIL_SECURITY",
+              "DOMAIN_CONFIGURATION",
+              "RANSOMWARE_EXTORTION",
+              "WEBSITE_TECHNOLOGY",
+              "INFRASTRUCTURE_INFECTIONS",
+              "INFRASTRUCTURE_ABUSE",
+              "NETWORK_MISCONFIGURATIONS",
+              "PROP_BAD_TLDS",
+              "OUTDATED_BROWSERS",
+              "OUTDATED_OS",
+              "RW_VULNERABILITIES_30_120",
+              "RW_VULNERABILITIES_120_MORE",
+              "LEAKED_PASSWDS",
+              "SUSPICIOUS_TRAFFIC",
+              "WEAK_ENCTYPTION",
+              "TOP_ABUSED_TLD",
+              "TRAFFIC_MOBILE"
+            ],
+            "type": "string"
+          },
+          "signalState": {
+            "enum": [
+              "OBSERVED",
+              "NOT_OBSERVED"
+            ],
+            "type": "string"
+          },
+          "signalDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalDetails"
+            }
+          },
+          "actionableFindings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionableFinding"
+            }
+          }
+        }
+      },
+      "AmAnalysisReportDto": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "$ref": "#/components/schemas/PreSignedUrl"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Account identifier"
+          },
+          "analysisId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Analysis identifier"
+          },
+          "reportStatus": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "description": "Report metadata and presigned URL for downloading the report"
+      },
+      "SecuritySignalsResponseDto": {
+        "type": "object",
+        "example": {
+          "accountId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "analysisId": "d086ed4b-3408-4807-a23f-7cfb6d4a20f4",
+          "executionDate": "2026-02-18",
+          "analysisStatus": {
+            "code": "200 OK",
+            "status": "SUCCESS"
+          },
+          "securitySignals": [
+            {
+              "countRange": "50-75",
+              "signalName": "REDUNDANT HOSTING",
+              "signalState": "OBSERVED",
+              "signalDetails": [
+                {
+                  "percentile": 99,
+                  "signalType": "COMPANY_VS_INDUSTRY"
+                },
+                {
+                  "percentile": 95,
+                  "signalType": "COMPANY_VS_MICROSEGMENT"
+                },
+                {
+                  "percentile": 90,
+                  "signalType": "COMPANY_VS_ALL_COMPANIES"
+                }
+              ],
+              "actionableFindings": [
+                {
+                  "vendor": "Verizon",
+                  "product": "Verizon DNS",
+                  "technologyCategory": "DNS"
+                }
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "analysisId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionDate": {
+            "type": "string",
+            "example": "2025-11-11"
+          },
+          "analysisStatus": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "securitySignals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecuritySignalsDto"
+            }
+          }
+        }
+      },
+      "LatestMonthAnalysisDataV3Dto": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "description": "Account identifier"
+          },
+          "analysisId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "ff15829d-8b97-4d78-b6c7-0d02bec9318a",
+            "description": "Analysis identifier"
+          },
+          "scoreBasis": {
+            "enum": [
+              "COMPANY_SPECIFIC_SIGNALS",
+              "MICROSEGMENT_FALLBACKS"
+            ],
+            "type": "string"
+          },
+          "executionDate": {
+            "type": "string",
+            "example": "2025-11-11"
+          },
+          "analysisStatus": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "percentileRanks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PercentileRanks"
+            },
+            "nullable": true
+          },
+          "controlCategories": {
+            "$ref": "#/components/schemas/ControlCategories"
+          }
+        }
+      },
+      "SecuritySignalsHistoricalResponse": {
+        "type": "object",
+        "example": {
+          "accountId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "analysisId": "d086ed4b-3408-4807-a23f-7cfb6d4a20f4",
+          "executionDate": "2026-01-11",
+          "analysisStatus": {
+            "code": "200 OK",
+            "status": "SUCCESS"
+          },
+          "securitySignals": [
+            {
+              "month": "1",
+              "signalName": "REDUNDANT HOSTING",
+              "signalDetails": [
+                {
+                  "percentile": 98,
+                  "signalType": "COMPANY_VS_INDUSTRY"
+                },
+                {
+                  "percentile": 95,
+                  "signalType": "COMPANY_VS_MICROSEGMENT"
+                },
+                {
+                  "percentile": 90,
+                  "signalType": "COMPANY_VS_ALL_COMPANIES"
+                }
+              ]
+            },
+            {
+              "month": "2",
+              "signalName": "REDUNDANT HOSTING",
+              "signalDetails": [
+                {
+                  "percentile": 99,
+                  "signalType": "COMPANY_VS_INDUSTRY"
+                },
+                {
+                  "percentile": 95,
+                  "signalType": "COMPANY_VS_MICROSEGMENT"
+                },
+                {
+                  "percentile": 91,
+                  "signalType": "COMPANY_VS_ALL_COMPANIES"
+                }
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "analysisId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionDate": {
+            "type": "string",
+            "example": "2025-11-11"
+          },
+          "analysisStatus": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "securitySignals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecuritySignalsDto"
+            }
+          }
+        }
+      },
+      "AnalysisStatusWithHistoricalScoresResponse": {
+        "type": "object",
+        "required": [
+          "analysisId",
+          "accountId",
+          "status",
+          "historicalData"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AnalysisStatus"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "analysisId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "scoreBasis": {
+            "enum": [
+              "MICROSEGMENT_FALLBACKS",
+              "COMPANY_SPECIFIC_SIGNALS"
+            ],
+            "type": "string",
+            "format": "enum",
+            "description": "Indicates the basis for score calculation. \n'MICROSEGMENT_FALLBACKS' indicates that the scores are calculated based only on microsegment fallbacks. \n'COMPANY_SPECIFIC_SIGNALS' indicates that the scores are calculated with signals observed specifically for the account.\n"
+          },
+          "executionDate": {
+            "$ref": "#/components/schemas/IsoDate"
+          },
+          "historicalData": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "controlCategories",
+                "month",
+                "securityScore",
+                "exposureScore",
+                "percentileRanks"
+              ],
+              "properties": {
+                "month": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/YearMonth"
+                    }
+                  ],
+                  "description": "Month for which the scores are calculated, in YYYY-MM format"
+                },
+                "exposureScore": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PercentileInt"
+                    }
+                  ],
+                  "description": "Exposure score for the month, calculated based on the signals observed in that month. \nThe score ranges from 0 to 100, where 0 indicates the lowest exposure and 100 indicates the highest exposure.\n"
+                },
+                "securityScore": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PercentileInt"
+                    }
+                  ],
+                  "description": "Security score for the month, calculated based on the signals observed in that month. \nThe score ranges from 0 to 100, where 0 indicates the lowest security posture and 100 indicates the highest security posture.\n"
+                },
+                "percentileRanks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "exposure",
+                      "security",
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "MARKET",
+                          "Size",
+                          "Industry_Size",
+                          "Industry_Size_Region"
+                        ],
+                        "type": "string",
+                        "format": "enum",
+                        "description": "Type of the peer group used for percentile rank calculation. \n'MARKET' indicates that the account is compared to all other accounts in the Global IED.\n'SIZE' indicates that the account is compared to other accounts of similar size. \n'INDUSTRY_SIZE' indicates that the account is compared to other accounts of similar size within the same industry. \n'INDUSTRY_SIZE_REGION' indicates that the account is compared to other accounts of similar size within the same industry and region.\n"
+                      },
+                      "exposure": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/PercentileInt"
+                          }
+                        ],
+                        "description": "A single score representing inherent risk properties."
+                      },
+                      "security": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/PercentileInt"
+                          }
+                        ],
+                        "description": "A single score representing controllable security risk properties."
+                      }
+                    }
+                  },
+                  "description": "Present only when the analysis status is SUCCESS. \nArray contains percentile ranks of the account's security and exposure scores compared to the peer \ngroup defined by the 'type' field. Each element in the array represents a specific peer group type,\nordered alphabetically by the 'type' field.\n"
+                },
+                "controlCategories": {
+                  "type": "object",
+                  "properties": {
+                    "ir": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PercentileInt"
+                        }
+                      ],
+                      "description": "Incident Response Recovery score"
+                    },
+                    "md": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PercentileInt"
+                        }
+                      ],
+                      "description": "Monitoring Detection score"
+                    },
+                    "vm": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PercentileInt"
+                        }
+                      ],
+                      "description": "Vulnerability Management score"
+                    },
+                    "grc": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PercentileInt"
+                        }
+                      ],
+                      "description": "Governance Risk Compliance score"
+                    },
+                    "iam": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PercentileInt"
+                        }
+                      ],
+                      "description": "Identity Access Management score"
+                    },
+                    "ncm": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PercentileInt"
+                        }
+                      ],
+                      "description": "Network Configuration Management score"
+                    }
+                  },
+                  "description": "Present only when the analysis status is SUCCESS. Object contains scores for different control categories, which are used as one of the factors in calculating the overall security score. Each control category score ranges from 0 to 100, where 0 indicates no controls in place and 100 indicates strong controls implemented."
+                }
+              }
+            },
+            "maxItems": 12,
+            "minItems": 0
+          }
+        }
+      }
+    },
+    "responses": {
+      "NotFound": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "path": "/risk-scoring/v3/accounts/12345/analyses/4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21/historical-scores",
+              "error": "The specified resource does not exist.",
+              "message": "Resource was not found",
+              "requestId": "4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21",
+              "timestamp": "2026-02-16T11:05:00Z",
+              "statusCode": "404"
+            }
+          }
+        },
+        "description": "Resource was not found."
+      },
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "path": "/risk-scoring/v3/accounts/12345/analyses/4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21/historical-scores",
+              "error": "You do not have permission to access this resource.",
+              "message": "ou do not have permission to access this resource.",
+              "requestId": "4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21",
+              "timestamp": "2026-02-16T11:05:00Z",
+              "statusCode": "403"
+            }
+          }
+        },
+        "description": "The request was authenticated but the client does not have permission to access this resource."
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "path": "/risk-scoring/v3/accounts/12345/analyses/4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21/historical-scores",
+              "error": "Authentication credentials were missing or invalid.",
+              "message": "Authentication credentials were missing or invalid.",
+              "requestId": "4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21",
+              "timestamp": "2026-02-16T11:05:00Z",
+              "statusCode": "401"
+            }
+          }
+        },
+        "description": "Authentication credentials were missing or invalid"
+      },
+      "TooManyRequests": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "path": "/risk-scoring/v3/accounts/12345/analyses/4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21/historical-scores",
+              "error": "Too many requests.",
+              "message": "Too many requests.",
+              "requestId": "4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21",
+              "timestamp": "2026-02-16T11:05:00Z",
+              "statusCode": "429"
+            }
+          }
+        },
+        "description": "Too Many Requests (rate limit exceeded)."
+      },
+      "InternalServerError": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "path": "/risk-scoring/v3/accounts/12345/analyses/4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21/historical-scores",
+              "error": "An unexpected error occurred. Please try again later.",
+              "message": "An unexpected error occurred. Please try again later.",
+              "requestId": "4c2f1d90-6a33-4d71-b8f0-2b8e2f3a9a21",
+              "timestamp": "2026-02-16T11:05:00Z",
+              "statusCode": "500"
+            }
+          }
+        },
+        "description": "Internal server error."
+      }
+    },
+    "securitySchemes": {
+      "Api-Key": {
+        "in": "header",
+        "name": "x-api-key",
+        "type": "apiKey",
+        "description": "API Key used for authentication"
+      }
+    }
+  }
+}
